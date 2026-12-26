@@ -26,6 +26,10 @@ def save_result(url, status, response_time):
 
 def get_results():
     conn = sqlite3.connect(DB_NAME)
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS checks "
+        "(url TEXT, status TEXT, response_time REAL, checked_at TEXT)"
+    )
     rows = conn.execute("SELECT * FROM checks").fetchall()
     conn.close()
     return rows
