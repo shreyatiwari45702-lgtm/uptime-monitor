@@ -1,9 +1,10 @@
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 from app.checker import check_url
 
 DB_NAME = "monitor.db"
+IST = timezone(timedelta(hours=5, minutes=30))
 
 
 def save_result(url, status, response_time):
@@ -15,7 +16,7 @@ def save_result(url, status, response_time):
         "(url TEXT, status TEXT, response_time REAL, checked_at TEXT)"
     )
 
-    checked_at = datetime.now().isoformat(timespec="seconds")
+    checked_at = datetime.now(IST).strftime("%d-%m-%Y %I:%M:%S %p")
     conn.execute(
         "INSERT INTO checks VALUES (?, ?, ?, ?)",
         (url, status, response_time, checked_at),
