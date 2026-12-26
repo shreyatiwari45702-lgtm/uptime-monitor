@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Uptime Monitor</title>
+  <style>
+    body { font-family: Arial; max-width: 700px; margin: 40px auto; }
+    td, th { border: 1px solid #ccc; padding: 8px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Uptime Monitor</h1>
+  <input id="url" placeholder="https://example.com" size="40">
+  <button onclick="addUrl()">Add</button>
+  <table id="table"></table>
+
+  <script>
+    async function addUrl() {
+      const url = document.getElementById("url").value;
+      const response = await fetch("/add?url=" + encodeURIComponent(url), { method: "POST" });
+      const data = await response.json();
+      alert(data.error || "Add ho gaya! Agle check ke baad dikhega.");
+    }
+
+    async function loadResults() {
+      const response = await fetch("/results");
+      const rows = await response.json();
+
+      // Har URL ka sirf latest result rakho
+      const latest = {};
+      for (const row of rows) latest[row[0]] = row;
+
+      const table = document.getElementById("table");
+      table.innerHTML = "<tr><th>URL</th><th>Status</th><th>Seconds</th><th>Checked at</th></tr>";
+      for (const row of Object.values(latest)) {
+        const tr = table.insertRow();
+        for (const value of row) tr.insertCell().textContent = value ?? "-";
+        tr.cells[1].style.color = row[1] === "UP" ? "green" : "red";
+      }
+    }
+
+    loadResults();
+    setInterval(loadResults, 30000);  // har 30 second me refresh
+  </script>
+</body>
+</html>

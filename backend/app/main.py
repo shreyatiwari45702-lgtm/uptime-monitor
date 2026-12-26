@@ -1,9 +1,11 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 
 from app.checker import check_url
-from app.database import get_results, save_result
+from app.database import add_url, get_results, get_urls, save_result
 from app.scheduler import scheduler
 
 
@@ -32,3 +34,16 @@ def check(url: str):
 @app.get("/results")
 def results():
     return get_results()
+
+
+@app.post("/add")
+def add(url: str):
+    if not url.startswith(("http://", "https://")):
+        return {"error": "URL http:// ya https:// se shuru hona chahiye"}
+    add_url(url)
+    return {"monitoring": get_urls()}
+
+
+@app.get("/dashboard")
+def dashboard():
+    return FileResponse(Path(__file__).parent / "dashboard.html")

@@ -30,7 +30,25 @@ def get_results():
     conn.close()
     return rows
 
+def create_url_table(conn):
+    conn.execute("CREATE TABLE IF NOT EXISTS urls (url TEXT UNIQUE)")
 
+
+def add_url(url):
+    conn = sqlite3.connect(DB_NAME)
+    create_url_table(conn)
+    # Same URL dobara add nahi hoga
+    conn.execute("INSERT OR IGNORE INTO urls VALUES (?)", (url,))
+    conn.commit()
+    conn.close()
+
+
+def get_urls():
+    conn = sqlite3.connect(DB_NAME)
+    create_url_table(conn)
+    rows = conn.execute("SELECT url FROM urls").fetchall()
+    conn.close()
+    return [row[0] for row in rows]
 if __name__ == "__main__":
     url = "https://google.com"
     status, response_time = check_url(url)
