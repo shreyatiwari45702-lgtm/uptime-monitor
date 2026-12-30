@@ -8,6 +8,7 @@ A web app that checks whether websites are up and shows the results on a dashboa
 - Add website URLs to monitor
 - Automatic checks every 5 minutes
 - Status and response time on a dashboard
+- Email alert when a website goes down
 
 ## Tech stack
 Python, FastAPI, SQLite, APScheduler, HTML/JavaScript
