@@ -54,6 +54,18 @@ def get_urls():
     rows = conn.execute("SELECT url FROM urls").fetchall()
     conn.close()
     return [row[0] for row in rows]
+def get_last_status(url):
+    conn = sqlite3.connect(DB_NAME)
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS checks "
+        "(url TEXT, status TEXT, response_time REAL, checked_at TEXT)"
+    )
+    row = conn.execute(
+        "SELECT status FROM checks WHERE url = ? ORDER BY rowid DESC LIMIT 1",
+        (url,),
+    ).fetchone()
+    conn.close()
+    return row[0] if row else None
 if __name__ == "__main__":
     url = "https://google.com"
     status, response_time = check_url(url)
